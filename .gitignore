@@ -1,0 +1,27 @@
+# 运行时数据（含 API Key 明文与上游账号 token，绝不能提交）
+data.json
+data.json.tmp
+
+# 旧版配置文件
+config.json
+config.example.json
+accounts.json
+
+# 依赖
+node_modules/
+package-lock.json
+
+# 日志
+*.log
+logs/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 环境变量
+.env
+.env.*

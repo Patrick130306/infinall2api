@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>infinall2api · Console</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ============ 登录 ============ -->
+<div id="login">
+  <div class="login-card">
+    <div class="login-logo">⚡</div>
+    <h1>infinall2api</h1>
+    <p>OpenAI 兼容网关 · 输入密码进入控制台</p>
+    <div class="field">
+      <input type="password" id="loginPwd" placeholder="管理密码" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary login-submit" id="loginBtn">登录</button>
+    <div id="loginErr" class="login-err"></div>
+    <p class="login-tip">默认密码 <code class="mono">admin</code> · 登录后请立即修改</p>
+  </div>
+</div>
+
+<!-- ============ 主界面 ============ -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-mark">⚡</span>
+      <span class="logo-text">infinall2api</span>
+    </div>
+
+    <nav>
+      <button data-page="dashboard" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>概览</span>
+      </button>
+      <button data-page="keys">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 7.5a4.5 4.5 0 1 1-3.2 7.7L4 21l-2-2 8.3-8.3A4.5 4.5 0 0 1 15.5 7.5Z"/><circle cx="16" cy="8" r="1"/></svg>
+        <span>API Keys</span>
+      </button>
+      <button data-page="accounts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        <span>上游账号</span>
+      </button>
+      <button data-page="usage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h11l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 8h6M8 12h8M8 16h5"/></svg>
+        <span>接入说明</span>
+      </button>
+      <button data-page="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sdk-status" id="sdkStatus">
+        <span class="sdot sdot-idle"></span>
+        <span>连接中…</span>
+      </div>
+      <button class="logout" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        <span>退出登录</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="content">
+    <main>
+    <!-- 概览 -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-head">
+        <h2>概览</h2>
+        <p>服务运行状态与账号健康度</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">累计调用</div>
+          <div class="stat-value" id="stCalls">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">API Keys</div>
+          <div class="stat-value" id="stKeys">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">可用账号</div>
+          <div class="stat-value" id="stAccounts">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">剩余积分合计</div>
+          <div class="stat-value" id="stCredits">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>快速测试</h3>
+          <button class="btn btn-ghost btn-sm" id="testBtn">发一条消息试试</button>
+        </div>
+        <div class="card-body">
+          <div id="testResult" class="test-hint">
+            点击右上角按钮，会用你的上游账号实际调用一次 Claude，验证链路是否通畅。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Keys -->
+    <div class="page" id="page-keys">
+      <div class="page-head">
+        <h2>API Keys</h2>
+        <p>客户端调用时用这里的 Key 鉴权，格式为 <code class="mono">Authorization: Bearer sk-...</code></p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>已创建的 Key</h3>
+          <button class="btn btn-primary btn-sm" id="newKeyBtn">+ 新建 Key</button>
+        </div>
+        <div class="card-body tight" id="keyList">
+          <div class="empty">还没有 Key，点右上角新建一个</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 账号 -->
+    <div class="page" id="page-accounts">
+      <div class="page-head">
+        <h2>上游账号</h2>
+        <p>用邮箱验证码登录 infinall 账号，登录后 token 全自动续期</p>
+      </div>
+      <div class="alert alert-info">
+        <span>💡</span>
+        <div>直接输入你在 infinall 注册的 <b>邮箱</b>，系统会发验证码过去，填进来即可完成登录，无需再去开发者工具里翻 Cookie。</div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>账号列表</h3>
+          <div class="head-actions">
+            <button class="btn btn-ghost btn-sm" id="checkAllBtn">全部检测</button>
+            <button class="btn btn-ghost btn-sm" id="newAccManualBtn" title="邮箱收不到验证码时用这个">手动 token</button>
+            <button class="btn btn-primary btn-sm" id="newAccBtn">+ 登录账号</button>
+          </div>
+        </div>
+        <div class="card-body tight" id="accList">
+          <div class="empty">还没有添加账号</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 接入说明 -->
+    <div class="page" id="page-usage">
+      <div class="page-head">
+        <h2>接入说明</h2>
+        <p>把下面的 Base URL 填进任意支持 OpenAI 接口的客户端</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>连接信息</h3></div>
+        <div class="card-body">
+          <div class="field">
+            <label>Base URL</label>
+            <div class="keybox" id="baseUrl"></div>
+          </div>
+          <div class="field field-last">
+            <label>API Key</label>
+            <div class="keybox keybox-dim" id="usageKey">在 API Keys 页面创建一个</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>curl 示例</h3></div>
+        <div class="card-body">
+          <div class="code-block" id="curlExample"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>可用模型</h3></div>
+        <div class="card-body tight">
+          <div class="list-item">
+            <div class="li-main">
+              <div class="li-title">聊天模型</div>
+              <div class="li-sub"><code class="mono">claude-fable-5-2</code> · <code class="mono">claude-opus-5-5</code> · <code class="mono">claude-sonnet-5-5</code> · <code class="mono">gpt-6-astra</code></div>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="li-main">
+              <div class="li-title">生图模型</div>
+              <div class="li-sub"><code class="mono">gpt-image-2</code> · <code class="mono">gpt-image-1.5</code> · <code class="mono">FLUX.2-pro</code></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Python SDK</h3></div>
+        <div class="card-body">
+          <div class="code-block" id="pyExample"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div class="page" id="page-settings">
+      <div class="page-head">
+        <h2>设置</h2>
+        <p>服务端行为配置</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>鉴权</h3></div>
+        <div class="card-body">
+          <label class="check-row">
+            <input type="checkbox" id="requireKey">
+            <span>强制校验 API Key</span>
+          </label>
+          <div class="hint">关闭后任何请求都能直接调用，仅建议在内网调试时使用</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>修改管理密码</h3></div>
+        <div class="card-body">
+          <div class="field">
+            <label>新密码</label>
+            <input type="password" id="newPwd" placeholder="至少 4 位">
+            <div class="hint">修改后需要重新登录</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="savePwdBtn">保存密码</button>
+        </div>
+      </div>
+    </div>
+    </main>
+  </div>
+</div>
+
+<!-- 弹窗：新建 Key -->
+<div class="modal-bg" id="modalKey">
+  <div class="modal">
+    <div class="modal-head"><h3>新建 API Key</h3></div>
+    <div class="modal-body">
+      <div class="field field-last">
+        <label>名称</label>
+        <input type="text" id="keyName" placeholder="比如：我的笔记本 / 手机客户端">
+        <div class="hint">仅用于区分用途，不影响功能</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalKey">取消</button>
+      <button class="btn btn-primary" id="confirmKeyBtn">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：Key 创建成功 -->
+<div class="modal-bg" id="modalKeyDone">
+  <div class="modal">
+    <div class="modal-head"><h3>Key 已创建</h3></div>
+    <div class="modal-body">
+      <div class="alert alert-ok"><span>✓</span><div>随时可以在列表里查看和复制这个 Key。</div></div>
+      <div class="keybox" id="newKeyValue"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalKeyDone">关闭</button>
+      <button class="btn btn-primary" id="copyKeyBtn">复制</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：登录/注册上游账号 -->
+<div class="modal-bg" id="modalAcc">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="accModalTitle">登录上游账号</h3>
+    </div>
+    <div class="modal-body">
+      <!-- 模式切换 -->
+      <div class="seg" id="accModeSwitch">
+        <button class="seg-btn active" data-mode="login">已有账号 · 登录</button>
+        <button class="seg-btn" data-mode="register">新账号 · 注册</button>
+      </div>
+
+      <!-- 步骤 1：输入邮箱 -->
+      <div id="stepEmail">
+        <div class="field field-last">
+          <label>邮箱地址</label>
+          <input type="text" id="accEmail" placeholder="邮箱地址" autocomplete="email">
+          <div class="hint" id="emailHint">我们会向这个邮箱发送 6 位验证码</div>
+        </div>
+      </div>
+
+      <!-- 步骤 2：输入验证码 -->
+      <div id="stepCode" style="display:none">
+        <div class="alert alert-info" style="margin-bottom:16px">
+          <span>📧</span>
+          <div>验证码已发送至 <b id="sentTo"></b><br><span style="font-size:12px;opacity:.8">请查收邮件（也看一下垃圾箱），有效期 10 分钟</span></div>
+        </div>
+        <div class="field field-last">
+          <label>验证码</label>
+          <input type="text" id="accCode" placeholder="6 位数字" maxlength="6" inputmode="numeric" autocomplete="one-time-code" class="code-input">
+        </div>
+      </div>
+
+      <div id="accError" class="form-error"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalAcc">取消</button>
+      <button class="btn btn-ghost" id="resendBtn" style="display:none">重新发送</button>
+      <button class="btn btn-primary" id="accNextBtn">发送验证码</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：手动粘贴 token（备用） -->
+<div class="modal-bg" id="modalAccManual">
+  <div class="modal">
+    <div class="modal-head"><h3>手动添加 token</h3></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>备注名</label>
+        <input type="text" id="accName" placeholder="比如：主号 / 备用号">
+      </div>
+      <div class="field field-last">
+        <label>refresh_token</label>
+        <textarea id="accToken" placeholder="粘贴 refresh_token（eyJhbGciOi... 开头）"></textarea>
+        <div class="hint">从浏览器 Cookie 复制，适合邮箱收不到验证码的情况</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalAccManual">取消</button>
+      <button class="btn btn-primary" id="confirmAccBtn">添加并检测</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>

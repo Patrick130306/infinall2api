@@ -1,0 +1,32 @@
+{
+  "name": "infinall2api",
+  "version": "1.0.0",
+  "description": "OpenAI-compatible API gateway for infinall.ai, with a built-in web dashboard",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "openai",
+    "api-gateway",
+    "reverse-proxy",
+    "infinall",
+    "claude",
+    "sse",
+    "sub2api"
+  ],
+  "author": "Patrick Cheung",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Patrick130306/infinall2api.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Patrick130306/infinall2api/issues"
+  },
+  "homepage": "https://github.com/Patrick130306/infinall2api#readme",
+  "engines": {
+    "node": ">=18"
+  }
+}
